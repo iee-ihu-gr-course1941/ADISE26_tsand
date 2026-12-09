@@ -22,12 +22,4 @@ function login_user(string $login, string $password): ?array
     return ['id' => $user['id'], 'username' => $user['username'], 'login' => $user['login']];
 }
 
-function create_auth_session(int $user_id): array
-{
-    $token = bin2hex(random_bytes(32));
-    $expires_at = time() + 7 * 24 * 60 * 60;
 
-    insert_session($token, $user_id, $expires_at);
-
-    return ['token' => $token, 'expires_at' => $expires_at];
-}

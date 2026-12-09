@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../utils/response.php';
 require_once __DIR__ . '/../services/auth.php';
+require_once __DIR__ . '/../utils/auth.php';
 
 function handle_register(string $method, array $input): never
 {
@@ -42,15 +43,3 @@ function handle_login(string $method, array $input): never
     send_json($user, 200);
 }
 
-function set_auth_cookie(string $token, int $expires_at): void
-{
-    $cookie_set = setcookie('quoridor_session', $token, [
-        'expires' => $expires_at,
-        'path' => dirname($_SERVER['SCRIPT_NAME']),
-        'httponly' => true,
-        'secure' => ($_SERVER['HTTPS'] ?? '') === 'on',
-        'samesite' => 'Lax',
-    ]);
-
-    if (!$cookie_set) send_error('Could not set session cookie', 500);
-}
