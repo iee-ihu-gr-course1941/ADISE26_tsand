@@ -12,8 +12,15 @@ if (!is_array($input)) {
     $input = [];
 }
 
-if (preg_match('#^/v1/auth/register$#D', $path)) {
-    handle_register($method, $input);
-} else {
+$routes = [
+    '/v1/auth/register' => 'handle_register',
+    '/v1/auth/login' => 'handle_login',
+];
+
+$handler = $routes[$path] ?? null;
+
+if ($handler === null) {
     send_error('Not found', 404);
 }
+
+$handler($method, $input);

@@ -26,3 +26,12 @@ Content-Type: application/json
     "login": "a!",
     "password": "secret123"
 }
+
+### Log in
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+    "login": "alice",
+    "password": "secret123"
+}
