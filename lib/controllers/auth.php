@@ -1,0 +1,22 @@
+<?php
+
+require_once __DIR__ . '/../utils/response.php';
+require_once __DIR__ . '/../services/auth.php';
+
+function handle_register(string $method, array $input): never {
+    if ($method !== 'POST') send_error('Method not allowed', 405);
+
+    $login = $input['login'] ?? null;
+    $password = $input['password'] ?? null;
+    if (!is_string($login) || !preg_match('/^[A-Za-z0-9_]{3,20}$/D', $login)) {
+        send_error('login must be 3-20 letters, digits or _');
+    }
+    if (!is_string($password) || strlen($password) < 8 || strlen($password) > 72) {
+        send_error('password must be 8-72 characters');
+    }
+
+    $user = register_user($login, $password);
+    if ($user === null) send_error('login already taken', 409);
+
+    send_json($user, 201);
+}
