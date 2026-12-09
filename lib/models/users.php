@@ -15,3 +15,16 @@ function insert_user(string $username, string $login, string $password_hash): ?i
 
     return $mysqli->insert_id;
 }
+
+function find_user_for_login(string $login): ?array {
+    global $mysqli;
+
+    $stmt = $mysqli->prepare('SELECT id, username, login, password_hash FROM users WHERE login = ?');
+    $stmt->bind_param('s', $login);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+   
+    return $user;
+}

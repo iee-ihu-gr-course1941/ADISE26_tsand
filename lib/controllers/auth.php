@@ -2,8 +2,10 @@
 
 require_once __DIR__ . '/../utils/response.php';
 require_once __DIR__ . '/../services/auth.php';
+require_once __DIR__ . '/../utils/auth.php';
 
-function handle_register(string $method, array $input): never {
+function handle_register(string $method, array $input): never
+{
     if ($method !== 'POST') send_error('Method not allowed', 405);
 
     $login = $input['login'] ?? null;
@@ -20,3 +22,24 @@ function handle_register(string $method, array $input): never {
 
     send_json($user, 201);
 }
+
+function handle_login(string $method, array $input): never
+{
+    if ($method !== 'POST') send_error('Method not allowed', 405);
+
+    $login = $input['login'] ?? null;
+    $password = $input['password'] ?? null;
+
+    if (!is_string($login) || !is_string($password)) {
+        send_error('login and password are required');
+    }
+
+    $user = login_user($login, $password);
+    if ($user === null) send_error('Invalid login or password', 401);
+
+    $session = create_auth_session($user['id']);
+    set_auth_cookie($session['token'], $session['expires_at']);
+
+    send_json($user, 200);
+}
+
