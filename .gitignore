@@ -1,3 +1,5 @@
+/private/*
+!/private/*.example.*
 /logs/*
 !/logs/.gitkeep
 *.log
