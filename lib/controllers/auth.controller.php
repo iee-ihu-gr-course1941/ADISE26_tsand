@@ -43,6 +43,43 @@ function handle_login_controller(string $method, array $input): never
     send_json($user, 200);
 }
 
+function handle_school_login_controller(string $method, array $query): never
+{
+    if ($method !== 'GET') send_error('Method not allowed', 405);
+
+    if (!isset($query['code']) && !isset($query['error'])) {
+        $state_token = bin2hex(random_bytes(32));
+        set_auth_cookie_util($state_token, time() + 600, 'quoridor_oauth_state');
+        redirect_util(get_school_login_url_service($state_token));
+    }
+
+    $expected_state_token = $_COOKIE['quoridor_oauth_state'] ?? null;
+    set_auth_cookie_util('', time() - 3600, 'quoridor_oauth_state');
+
+    if (isset($query['error'])) {
+        redirect_util('index.html?login_error=' . ($query['error'] === 'access_denied' ? 'denied' : 'failed'));
+    }
+
+    $state_token = $query['state'] ?? null;
+    if (
+        !is_string($query['code'])
+        || !is_string($state_token)
+        || !is_string($expected_state_token)
+        || $expected_state_token === ''
+        || !hash_equals($expected_state_token, $state_token)
+    ) {
+        redirect_util('index.html?login_error=failed');
+    }
+
+    $user_id = handle_school_login_service($query['code']);
+    if ($user_id === null) redirect_util('index.html?login_error=failed');
+
+    $session = create_auth_session_service($user_id);
+    set_auth_cookie_util($session['token'], $session['expires_at']);
+
+    redirect_util('index.html');
+}
+
 function handle_logout_controller(string $method, array $input): never
 {
     if ($method !== 'POST') send_error('Method not allowed', 405);

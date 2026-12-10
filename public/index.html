@@ -8,6 +8,18 @@
 <body>
 
     <h1>Quoridor</h1>
-    
+
+    <a href="login.php">Login with IHU</a>
+
+    <script>
+        const loginErrors = {
+            denied: 'Login was cancelled.',
+            failed: 'Login failed, please try again.',
+        };
+        const loginError = new URLSearchParams(location.search).get('login_error');
+        if (loginError) {
+            document.getElementById('login-error').textContent = loginErrors[loginError] ?? loginErrors.failed;
+        }
+    </script>
 </body>
 </html>

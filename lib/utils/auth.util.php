@@ -3,9 +3,9 @@
 require_once __DIR__ . '/response.php';
 require_once __DIR__ . '/../services/auth.service.php';
 
-function set_auth_cookie_util(string $token, int $expires_at): void
+function set_auth_cookie_util(string $token, int $expires_at, string $name = 'quoridor_session'): void
 {
-    $cookie_set = setcookie('quoridor_session', $token, [
+    $cookie_set = setcookie($name, $token, [
         'expires' => $expires_at,
         'path' => dirname($_SERVER['SCRIPT_NAME']),
         'httponly' => true,
@@ -13,7 +13,13 @@ function set_auth_cookie_util(string $token, int $expires_at): void
         'samesite' => 'Lax',
     ]);
 
-    if (!$cookie_set) send_error('Could not set session cookie', 500);
+    if (!$cookie_set) send_error('Could not set cookie', 500);
+}
+
+function redirect_util(string $url): never
+{
+    header('Location: ' . $url, true, 302);
+    exit;
 }
 
 function require_login_util(): int

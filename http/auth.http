@@ -41,3 +41,11 @@ POST {{base}}/auth/logout
 
 ### Check who is signed in
 GET {{base}}/auth/me
+
+### School login: start -> 302 to login.iee.ihu.gr (do the real login in a browser)
+# @no-redirect
+GET {{base}}/../../login.php
+
+### School login: callback with a wrong state -> 302 index.html?login_error=failed
+# @no-redirect
+GET {{base}}/../../login.php?code=x&state=wrong
