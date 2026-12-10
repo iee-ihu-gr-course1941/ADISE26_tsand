@@ -22,3 +22,39 @@ function set_auth_cookie(string $token, int $expires_at): void
 
     if (!$cookie_set) send_error('Could not set session cookie', 500);
 }
+
+function require_login(): int
+{
+    $token = get_auth_token();
+    if ($token === null) send_error('Not authenticated', 401);
+
+    try {
+        $user_id = check_session_service($token);
+    } catch (mysqli_sql_exception $e) {
+        error_log('Session lookup failed: ' . $e->getMessage());
+        send_error('Could not verify session', 500);
+    }
+
+    if ($user_id === null) {
+        clear_auth_cookie();
+        send_error('Not authenticated', 401);
+    }
+
+    return $user_id;
+}
+
+function get_auth_token(): ?string
+{
+    $token = $_COOKIE['quoridor_session'] ?? null;
+    if (!is_string($token) || !preg_match('/^[0-9a-f]{64}$/D', $token)) {
+        return null;
+    }
+
+    return $token;
+}
+
+function clear_auth_cookie(): void
+{
+    set_auth_cookie('', time() - 3600);
+}
+

@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../utils/response.php';
 require_once __DIR__ . '/../services/auth.php';
 require_once __DIR__ . '/../utils/auth.php';
+require_once __DIR__ . '/../models/sessions.php';
 
 function handle_register(string $method, array $input): never
 {
@@ -43,3 +44,31 @@ function handle_login(string $method, array $input): never
     send_json($user, 200);
 }
 
+function handle_logout(string $method, array $input): never
+{
+    if ($method !== 'POST') send_error('Method not allowed', 405);
+
+    $token = get_auth_token();
+    if ($token === null) send_error('Not authenticated', 401);
+
+    try {
+        delete_auth_session($token);
+    } catch (mysqli_sql_exception $e) {
+        error_log('Logout session delete failed: ' . $e->getMessage());
+        send_error('Could not log out', 500);
+    }
+
+    clear_auth_cookie();
+    send_json(['message' => 'Logged out successfully'], 200);
+}
+
+
+
+// Temporary endpoint for testing authentication
+function handle_me(string $method, array $input): never
+{
+    if ($method !== 'GET') send_error('Method not allowed', 405);
+
+    $user_id = require_login();
+    send_json(['user_id' => $user_id], 200);
+}

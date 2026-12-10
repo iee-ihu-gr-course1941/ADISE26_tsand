@@ -35,3 +35,9 @@ Content-Type: application/json
     "login": "alice",
     "password": "secret123"
 }
+
+### Log out
+POST {{base}}/auth/logout
+
+### Check who is signed in
+GET {{base}}/auth/me

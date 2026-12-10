@@ -22,4 +22,12 @@ function login_user(string $login, string $password): ?array
     return ['id' => $user['id'], 'username' => $user['username'], 'login' => $user['login']];
 }
 
+function delete_auth_session(string $token): void
+{
+    delete_session($token);
+}
 
+function check_session_service(string $token): ?int
+{
+    return check_session_model($token);
+}
