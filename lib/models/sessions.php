@@ -1,7 +1,8 @@
 <?php
 
 
-function insert_session(string $token, int $user_id, int $expires_at): void {
+function insert_session(string $token, int $user_id, int $expires_at): void
+{
     global $mysqli;
 
     $token_hash = substr(hash('sha256', $token), 0, 32);
@@ -15,3 +16,37 @@ function insert_session(string $token, int $user_id, int $expires_at): void {
     $stmt->close();
 }
 
+function delete_session(string $token): void
+{
+    global $mysqli;
+
+    $token_hash = substr(hash('sha256', $token), 0, 32);
+
+    $stmt = $mysqli->prepare(
+        'DELETE FROM sessions WHERE token = ?'
+    );
+    $stmt->bind_param('s', $token_hash);
+    $stmt->execute();
+    $stmt->close();
+}
+
+
+function check_session_model(string $token): ?int
+{
+    global $mysqli;
+
+    $token_hash = substr(hash('sha256', $token), 0, 32);
+
+    $stmt = $mysqli->prepare(
+        'SELECT user_id FROM sessions WHERE token = ? AND expires_at > UTC_TIMESTAMP()'
+    );
+    $stmt->bind_param('s', $token_hash);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $session = $result->fetch_assoc();
+    $stmt->close();
+
+    if ($session === null) return null;
+
+    return (int)$session['user_id'];
+}
