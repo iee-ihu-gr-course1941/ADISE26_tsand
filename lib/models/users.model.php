@@ -29,6 +29,18 @@ function handle_login_model(string $login): ?array {
     return $user;
 }
 
+function handle_me_model(int $user_id): ?array {
+    global $mysqli;
+
+    $stmt = $mysqli->prepare('SELECT id AS user_id, username FROM users WHERE id = ?');
+    $stmt->bind_param('i', $user_id);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return $user;
+}
+
 function handle_school_login_model(string $school_id, string $username): int {
     global $mysqli;
 

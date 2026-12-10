@@ -91,6 +91,11 @@ function handle_logout_service(string $token): void
     handle_logout_model($token);
 }
 
+function handle_me_service(int $user_id): ?array
+{
+    return handle_me_model($user_id);
+}
+
 function check_session_service(string $token): ?int
 {
     return check_session_model($token);

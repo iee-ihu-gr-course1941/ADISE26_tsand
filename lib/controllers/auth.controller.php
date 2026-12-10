@@ -99,12 +99,13 @@ function handle_logout_controller(string $method, array $input): never
 }
 
 
-
-// Temporary endpoint for testing authentication
 function handle_me_controller(string $method, array $input): never
 {
     if ($method !== 'GET') send_error('Method not allowed', 405);
 
     $user_id = require_login_util();
-    send_json(['user_id' => $user_id], 200);
+    $user = handle_me_service($user_id);
+    if ($user === null) send_error('Not authenticated', 401);
+
+    send_json($user, 200);
 }
