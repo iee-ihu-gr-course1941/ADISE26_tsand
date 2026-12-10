@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../lib/utils/dbconnect.php';
 require_once __DIR__ . '/../lib/utils/response.php';
-require_once __DIR__ . '/../lib/controllers/auth.php';
+require_once __DIR__ . '/../lib/controllers/auth.controller.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = rtrim($_SERVER['PATH_INFO'] ?? '', '/');
@@ -13,10 +13,10 @@ if (!is_array($input)) {
 }
 
 $routes = [
-    '/v1/auth/register' => 'handle_register',
-    '/v1/auth/login' => 'handle_login',
-    '/v1/auth/logout' => 'handle_logout',
-    '/v1/auth/me' => 'handle_me',
+    '/v1/auth/register' => 'handle_register_controller',
+    '/v1/auth/login' => 'handle_login_controller',
+    '/v1/auth/logout' => 'handle_logout_controller',
+    '/v1/auth/me' => 'handle_me_controller',
 ];
 
 $handler = $routes[$path] ?? null;

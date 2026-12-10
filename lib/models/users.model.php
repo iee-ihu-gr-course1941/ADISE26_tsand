@@ -1,6 +1,6 @@
 <?php
 
-function insert_user(string $username, string $login, string $password_hash): ?int {
+function handle_register_model(string $username, string $login, string $password_hash): ?int {
     global $mysqli;
 
     $stmt = $mysqli->prepare('INSERT INTO users (username, login, password_hash) VALUES (?, ?, ?)');
@@ -16,7 +16,7 @@ function insert_user(string $username, string $login, string $password_hash): ?i
     return $mysqli->insert_id;
 }
 
-function find_user_for_login(string $login): ?array {
+function handle_login_model(string $login): ?array {
     global $mysqli;
 
     $stmt = $mysqli->prepare('SELECT id, username, login, password_hash FROM users WHERE login = ?');
@@ -27,4 +27,18 @@ function find_user_for_login(string $login): ?array {
     $stmt->close();
    
     return $user;
+}
+
+function handle_school_login_model(string $school_id, string $username): int {
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+        'INSERT INTO users (school_id, username) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)'
+    );
+    $stmt->bind_param('ss', $school_id, $username);
+    $stmt->execute();
+    $stmt->close();
+
+    return $mysqli->insert_id;
 }
