@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../lib/utils/dbconnect.php';
 require_once __DIR__ . '/../lib/utils/response.php';
-require_once __DIR__ . '/../lib/controllers/auth.php';
+require_once __DIR__ . '/../lib/controllers/auth.controller.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = rtrim($_SERVER['PATH_INFO'] ?? '', '/');

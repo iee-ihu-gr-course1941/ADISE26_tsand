@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../models/users.php';
-require_once __DIR__ . '/../models/sessions.php';
+require_once __DIR__ . '/../models/users.model.php';
+require_once __DIR__ . '/../models/sessions.model.php';
 
 function handle_register_service(string $login, string $password): ?array
 {

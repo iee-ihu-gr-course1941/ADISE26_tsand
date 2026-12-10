@@ -1,8 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../utils/response.php';
-require_once __DIR__ . '/../services/auth.php';
-require_once __DIR__ . '/../utils/auth.php';
+require_once __DIR__ . '/../services/auth.service.php';
+require_once __DIR__ . '/../utils/auth.util.php';
 
 function handle_register_controller(string $method, array $input): never
 {
@@ -38,7 +38,7 @@ function handle_login_controller(string $method, array $input): never
     if ($user === null) send_error('Invalid login or password', 401);
 
     $session = create_auth_session_service($user['id']);
-    set_auth_cookie($session['token'], $session['expires_at']);
+    set_auth_cookie_util($session['token'], $session['expires_at']);
 
     send_json($user, 200);
 }
@@ -47,7 +47,7 @@ function handle_logout_controller(string $method, array $input): never
 {
     if ($method !== 'POST') send_error('Method not allowed', 405);
 
-    $token = get_auth_token();
+    $token = get_auth_token_util();
     if ($token === null) send_error('Not authenticated', 401);
 
     try {
@@ -57,7 +57,7 @@ function handle_logout_controller(string $method, array $input): never
         send_error('Could not log out', 500);
     }
 
-    clear_auth_cookie();
+    clear_auth_cookie_util();
     send_json(['message' => 'Logged out successfully'], 200);
 }
 
@@ -68,6 +68,6 @@ function handle_me_controller(string $method, array $input): never
 {
     if ($method !== 'GET') send_error('Method not allowed', 405);
 
-    $user_id = require_login();
+    $user_id = require_login_util();
     send_json(['user_id' => $user_id], 200);
 }

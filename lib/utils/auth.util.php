@@ -1,9 +1,9 @@
 <?php
 
 require_once __DIR__ . '/response.php';
-require_once __DIR__ . '/../services/auth.php';
+require_once __DIR__ . '/../services/auth.service.php';
 
-function set_auth_cookie(string $token, int $expires_at): void
+function set_auth_cookie_util(string $token, int $expires_at): void
 {
     $cookie_set = setcookie('quoridor_session', $token, [
         'expires' => $expires_at,
@@ -16,9 +16,9 @@ function set_auth_cookie(string $token, int $expires_at): void
     if (!$cookie_set) send_error('Could not set session cookie', 500);
 }
 
-function require_login(): int
+function require_login_util(): int
 {
-    $token = get_auth_token();
+    $token = get_auth_token_util();
     if ($token === null) send_error('Not authenticated', 401);
 
     try {
@@ -29,14 +29,14 @@ function require_login(): int
     }
 
     if ($user_id === null) {
-        clear_auth_cookie();
+        clear_auth_cookie_util();
         send_error('Not authenticated', 401);
     }
 
     return $user_id;
 }
 
-function get_auth_token(): ?string
+function get_auth_token_util(): ?string
 {
     $token = $_COOKIE['quoridor_session'] ?? null;
     if (!is_string($token) || !preg_match('/^[0-9a-f]{64}$/D', $token)) {
@@ -46,7 +46,7 @@ function get_auth_token(): ?string
     return $token;
 }
 
-function clear_auth_cookie(): void
+function clear_auth_cookie_util(): void
 {
-    set_auth_cookie('', time() - 3600);
+    set_auth_cookie_util('', time() - 3600);
 }
