@@ -1,6 +1,6 @@
 <?php
 
-function insert_user(string $username, string $login, string $password_hash): ?int {
+function handle_register_model(string $username, string $login, string $password_hash): ?int {
     global $mysqli;
 
     $stmt = $mysqli->prepare('INSERT INTO users (username, login, password_hash) VALUES (?, ?, ?)');
@@ -16,7 +16,7 @@ function insert_user(string $username, string $login, string $password_hash): ?i
     return $mysqli->insert_id;
 }
 
-function find_user_for_login(string $login): ?array {
+function handle_login_model(string $login): ?array {
     global $mysqli;
 
     $stmt = $mysqli->prepare('SELECT id, username, login, password_hash FROM users WHERE login = ?');

@@ -1,14 +1,7 @@
 <?php
 
-function create_auth_session(int $user_id): array
-{
-    $token = bin2hex(random_bytes(32));
-    $expires_at = time() + 7 * 24 * 60 * 60;
-
-    insert_session($token, $user_id, $expires_at);
-
-    return ['token' => $token, 'expires_at' => $expires_at];
-}
+require_once __DIR__ . '/response.php';
+require_once __DIR__ . '/../services/auth.php';
 
 function set_auth_cookie(string $token, int $expires_at): void
 {
@@ -57,4 +50,3 @@ function clear_auth_cookie(): void
 {
     set_auth_cookie('', time() - 3600);
 }
-

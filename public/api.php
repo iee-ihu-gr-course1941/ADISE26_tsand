@@ -13,10 +13,10 @@ if (!is_array($input)) {
 }
 
 $routes = [
-    '/v1/auth/register' => 'handle_register',
-    '/v1/auth/login' => 'handle_login',
-    '/v1/auth/logout' => 'handle_logout',
-    '/v1/auth/me' => 'handle_me',
+    '/v1/auth/register' => 'handle_register_controller',
+    '/v1/auth/login' => 'handle_login_controller',
+    '/v1/auth/logout' => 'handle_logout_controller',
+    '/v1/auth/me' => 'handle_me_controller',
 ];
 
 $handler = $routes[$path] ?? null;

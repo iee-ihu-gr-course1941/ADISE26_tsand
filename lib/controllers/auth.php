@@ -3,9 +3,8 @@
 require_once __DIR__ . '/../utils/response.php';
 require_once __DIR__ . '/../services/auth.php';
 require_once __DIR__ . '/../utils/auth.php';
-require_once __DIR__ . '/../models/sessions.php';
 
-function handle_register(string $method, array $input): never
+function handle_register_controller(string $method, array $input): never
 {
     if ($method !== 'POST') send_error('Method not allowed', 405);
 
@@ -18,13 +17,13 @@ function handle_register(string $method, array $input): never
         send_error('password must be 8-72 characters');
     }
 
-    $user = register_user($login, $password);
+    $user = handle_register_service($login, $password);
     if ($user === null) send_error('login already taken', 409);
 
     send_json($user, 201);
 }
 
-function handle_login(string $method, array $input): never
+function handle_login_controller(string $method, array $input): never
 {
     if ($method !== 'POST') send_error('Method not allowed', 405);
 
@@ -35,16 +34,16 @@ function handle_login(string $method, array $input): never
         send_error('login and password are required');
     }
 
-    $user = login_user($login, $password);
+    $user = handle_login_service($login, $password);
     if ($user === null) send_error('Invalid login or password', 401);
 
-    $session = create_auth_session($user['id']);
+    $session = create_auth_session_service($user['id']);
     set_auth_cookie($session['token'], $session['expires_at']);
 
     send_json($user, 200);
 }
 
-function handle_logout(string $method, array $input): never
+function handle_logout_controller(string $method, array $input): never
 {
     if ($method !== 'POST') send_error('Method not allowed', 405);
 
@@ -52,7 +51,7 @@ function handle_logout(string $method, array $input): never
     if ($token === null) send_error('Not authenticated', 401);
 
     try {
-        delete_auth_session($token);
+        handle_logout_service($token);
     } catch (mysqli_sql_exception $e) {
         error_log('Logout session delete failed: ' . $e->getMessage());
         send_error('Could not log out', 500);
@@ -65,7 +64,7 @@ function handle_logout(string $method, array $input): never
 
 
 // Temporary endpoint for testing authentication
-function handle_me(string $method, array $input): never
+function handle_me_controller(string $method, array $input): never
 {
     if ($method !== 'GET') send_error('Method not allowed', 405);
 

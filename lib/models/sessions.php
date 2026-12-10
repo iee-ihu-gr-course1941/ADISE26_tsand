@@ -1,7 +1,7 @@
 <?php
 
 
-function insert_session(string $token, int $user_id, int $expires_at): void
+function insert_session_model(string $token, int $user_id, int $expires_at): void
 {
     global $mysqli;
 
@@ -16,7 +16,7 @@ function insert_session(string $token, int $user_id, int $expires_at): void
     $stmt->close();
 }
 
-function delete_session(string $token): void
+function handle_logout_model(string $token): void
 {
     global $mysqli;
 
