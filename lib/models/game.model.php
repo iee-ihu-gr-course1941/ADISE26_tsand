@@ -18,3 +18,10 @@ function handle_get_games_model(): array
 
     return $games;
 }
+
+function handle_create_game_model(): void
+{
+    global $mysqli;
+
+    $mysqli->query('INSERT INTO games () VALUES ()');
+}
