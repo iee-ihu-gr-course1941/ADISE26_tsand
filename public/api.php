@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../lib/utils/dbconnect.php';
 require_once __DIR__ . '/../lib/utils/response.php';
 require_once __DIR__ . '/../lib/controllers/auth.controller.php';
+require_once __DIR__ . '/../lib/controllers/game.controller.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = rtrim($_SERVER['PATH_INFO'] ?? '', '/');
@@ -17,6 +18,7 @@ $routes = [
     '/v1/auth/login' => 'handle_login_controller',
     '/v1/auth/logout' => 'handle_logout_controller',
     '/v1/auth/me' => 'handle_me_controller',
+    '/v1/games' => 'handle_get_games_controller',
 ];
 
 $handler = $routes[$path] ?? null;

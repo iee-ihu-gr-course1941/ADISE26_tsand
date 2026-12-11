@@ -1,0 +1,4 @@
+@base = {{$dotenv BASE}}
+
+### List games that have not ended (guests too)
+GET {{base}}/games
