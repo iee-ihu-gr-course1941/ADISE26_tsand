@@ -13,18 +13,22 @@ if (!is_array($input)) {
     $input = [];
 }
 
+
 $routes = [
     '/v1/auth/register' => 'handle_register_controller',
     '/v1/auth/login' => 'handle_login_controller',
     '/v1/auth/logout' => 'handle_logout_controller',
     '/v1/auth/me' => 'handle_me_controller',
     '/v1/games' => 'handle_get_games_controller',
+    '/v1/games/seat' => 'handle_reserve_seat_controller',
+    '/v1/games/info' => 'handle_get_game_info_controller',
 ];
+
+
 
 $handler = $routes[$path] ?? null;
 
 if ($handler === null) {
     send_error('Not found', 404);
 }
-
-$handler($method, $input);
+    $handler($method, $input);

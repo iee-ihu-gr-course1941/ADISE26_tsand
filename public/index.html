@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,44 +12,94 @@
     <script src="js/auth.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
-<body class="container py-3">
 
-    <header class="border-bottom pb-3 mb-3">
-        <h1>Quoridor</h1>
+<body data-bs-theme="dark" class="bg-body text-body">
+    <div class="container py-4">
+        <header class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+            <button type="button" class="btn btn-link p-0 text-body text-decoration-none fw-bold"
+                data-view="lobby">Quoridor</button>
 
-        <div id="guest" hidden>
-            <form id="login-form" class="row g-2 align-items-end">
-                <div class="col-auto">
-                    <label for="login" class="form-label">Login</label>
-                    <input id="login" class="form-control" autocomplete="username" required>
+            <div id="guest" hidden>
+                <button type="button" class="btn btn-sm btn-outline-light" data-view="signin">
+                    Sign in
+                </button>
+            </div>
+
+            <div id="user" hidden>
+                Hello, <strong id="username"></strong>
+                <button type="button" id="logout" class="btn btn-sm btn-outline-light ms-2">
+                    Sign out
+                </button>
+            </div>
+        </header>
+
+        <p id="message" class="text-danger mx-auto" style="max-width: 26rem" role="alert"></p>
+
+        <main>
+            <section id="view-lobby" class="view">
+                <h2 tabindex="-1">Lobby</h2>
+                <p>No games yet.</p>
+            </section>
+
+            <section id="view-signin" class="view" hidden>
+                <div class="card bg-body-tertiary rounded-4 shadow-sm mx-auto mt-4 p-4" style="max-width: 26rem">
+                    <h2 class="h4 mb-4" tabindex="-1">Sign in to Quoridor</h2>
+
+                    <a href="login.php" class="btn btn-outline-light w-100">Continue with IHU</a>
+                    <div class="d-flex align-items-center gap-3 text-body-secondary small my-3">
+                        <hr class="flex-grow-1">
+                        <span>or use your username</span>
+                        <hr class="flex-grow-1">
+                    </div>
+
+                    <form id="login-form" method="post">
+                        <div class="mb-3">
+                            <label for="login" class="form-label">Username</label>
+                            <input id="login" name="login" class="form-control" autocomplete="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input id="password" name="password" type="password" class="form-control"
+                                autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">Sign in</button>
+                    </form>
+
+                    <p class="small mt-3 mb-0">
+                        New to Quoridor?
+                        <button type="button" class="btn btn-link p-0 align-baseline link-light"
+                            data-view="signup">Create an account</button>
+                    </p>
                 </div>
-                <div class="col-auto">
-                    <label for="password" class="form-label">Password</label>
-                    <input id="password" type="password" class="form-control" autocomplete="current-password" required>
+            </section>
+
+            <section id="view-signup" class="view" hidden>
+                <div class="card bg-body-tertiary rounded-4 shadow-sm mx-auto mt-4 p-4" style="max-width: 26rem">
+                    <h2 class="h4 mb-4" tabindex="-1">Create your account</h2>
+
+                    <form id="signup-form" method="post">
+                        <div class="mb-3">
+                            <label for="signup-login" class="form-label">Username</label>
+                            <input id="signup-login" name="login" class="form-control" autocomplete="username"
+                                pattern="[A-Za-z0-9_]{3,20}" title="Use 3–20 letters, digits, or underscores." required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="signup-password" class="form-label">Password</label>
+                            <input id="signup-password" name="password" type="password" class="form-control"
+                                autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">Create account</button>
+                    </form>
+
+                    <p class="small mt-3 mb-0">
+                        Already have an account?
+                        <button type="button" class="btn btn-link p-0 align-baseline link-light" data-view="signin">Sign
+                            in</button>
+                    </p>
                 </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-primary">Login</button>
-                    <button type="button" id="register" class="btn btn-outline-primary">Register</button>
-                    <a href="login.php" class="btn btn-outline-secondary">Login with IHU</a>
-                </div>
-            </form>
-        </div>
-
-        <div id="user" hidden>
-            Hello, <strong id="username"></strong>
-            <button type="button" id="logout" class="btn btn-sm btn-outline-secondary ms-2">Logout</button>
-        </div>
-        
-    </header>
-
-    <p id="message" class="text-danger" role="alert"></p>
-
-    <main>
-        <section id="view-lobby" class="view">
-            <h2>Lobby</h2>
-            <p>No games yet.</p>
-        </section>
-    </main>
-
+            </section>
+        </main>
+    </div>
 </body>
+
 </html>

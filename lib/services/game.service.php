@@ -16,3 +16,70 @@ function handle_get_games_service(): array
 
     return handle_get_games_model();
 }
+
+function handle_reserve_seat_service(int $game_id, int $user_id): array
+{
+    global $mysqli;
+
+    $mysqli->begin_transaction();
+
+    try {
+        $game = lock_game_for_seating_model($game_id);
+
+        if ($game === null) {
+            $mysqli->rollback();
+            return ['error' => 'Game not found', 'code' => 404];
+        }
+
+        $players = get_game_seats_model($game_id);
+        $seat = 1;
+
+        foreach ($players as $player) {
+            $occupied_seat = (int) $player['seat'];
+
+            if ((int) $player['user_id'] === $user_id) {
+                $mysqli->commit();
+                return [
+                    'game_id' => $game_id,
+                    'seat' => $occupied_seat,
+                    'started_at' => $game['started_at'],
+                ];
+            }
+
+            if ($occupied_seat === 1) $seat = 2;
+        }
+
+        if ($game['started_at'] !== null || $game['ended_at'] !== null || count($players) >= 2) {
+            $mysqli->rollback();
+            return ['error' => 'Game is full or closed', 'code' => 409];
+        }
+
+        $pawn_row = $seat === 1 ? 8 : 0;
+        $started_at = count($players) === 1 ? gmdate('Y-m-d H:i:s') : null;
+
+        insert_game_player_model($game_id, $seat, $user_id, $pawn_row, 4, 10);
+        update_game_after_seating_model($game_id, $started_at);
+
+        $mysqli->commit();
+
+        return [
+            'game_id' => $game_id,
+            'seat' => $seat,
+            'started_at' => $started_at,
+        ];
+    } catch (Throwable $e) {
+        $mysqli->rollback();
+        throw $e;
+    }
+}
+
+function handle_get_game_info_service(int $game_id): array
+{
+    $game = get_game_info_model($game_id);
+
+    if ($game === null) {
+        return ['error' => 'Game not found', 'code' => 404];
+    }
+
+    return $game;
+}

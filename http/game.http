@@ -2,3 +2,12 @@
 
 ### List games that have not ended (guests too)
 GET {{base}}/games
+
+
+@gameId = 4
+
+### Read game details
+GET {{base}}/games/info?id={{gameId}}
+
+### Reserve a seat
+POST {{base}}/games/seat?id={{gameId}}
