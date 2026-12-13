@@ -15,30 +15,82 @@
 
 <body data-bs-theme="dark" class="bg-body text-body">
     <div class="container py-4">
-        <header class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
-            <button type="button" class="btn btn-link p-0 text-body text-decoration-none fw-bold"
-                data-view="lobby">Quoridor</button>
+        <header class="d-flex flex-wrap justify-content-between align-items-center gap-3
+               border rounded-4 bg-body-tertiary p-3 mb-4">
+            <button type="button" class="btn btn-link p-0 fs-4 fw-bold text-body text-decoration-none"
+                data-view="lobby">
+                Quoridor
+            </button>
+
+            <nav class="d-flex align-items-center gap-3" aria-label="Main navigation">
+                <button type="button" class="btn btn-link p-0 text-info text-decoration-none" data-view="lobby">
+                    Lobby
+                </button>
+                <button type="button" class="btn btn-link p-0 text-body-secondary text-decoration-none" disabled>
+                    Match History
+                </button>
+            </nav>
 
             <div id="guest" hidden>
-                <button type="button" class="btn btn-sm btn-outline-light" data-view="signin">
-                    Sign in
-                </button>
+                <button type="button" class="btn btn-outline-light" data-view="signin">Sign in</button>
+                <button type="button" class="btn btn-info ms-2" data-view="signup">Sign up</button>
             </div>
 
             <div id="user" hidden>
-                Hello, <strong id="username"></strong>
-                <button type="button" id="logout" class="btn btn-sm btn-outline-light ms-2">
-                    Sign out
-                </button>
+                <strong id="username"></strong>
+                <button type="button" id="logout" class="btn btn-outline-light ms-2">Sign out</button>
             </div>
         </header>
 
-        <p id="message" class="text-danger mx-auto" style="max-width: 26rem" role="alert"></p>
+        <p id="message" class="text-danger" role="alert"></p>
 
         <main>
             <section id="view-lobby" class="view">
-                <h2 tabindex="-1">Lobby</h2>
-                <p>No games yet.</p>
+                <h2 class="display-5 fw-bold" tabindex="-1">Lobby</h2>
+                <p class="text-body-secondary mb-4">Pick a room. Sign in to take a seat.</p>
+
+                <div id="room-list" class="row row-cols-1 row-cols-md-3 g-3">
+                    <article class="col">
+                        <div class="card h-100 bg-body-tertiary rounded-4">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <h3 class="h5 mb-0">Room 01</h3>
+                                    <span class="text-info">Waiting</span>
+                                </div>
+                                <p class="my-3">1/2 seats</p>
+                                <button type="button" class="btn btn-outline-light w-100" data-view="signin">Sign in to
+                                    join</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="col">
+                        <div class="card h-100 bg-body-tertiary rounded-4">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <h3 class="h5 mb-0">Room 02</h3>
+                                    <span class="text-body-secondary">Empty</span>
+                                </div>
+                                <p class="my-3">0/2 seats</p>
+                                <button type="button" class="btn btn-outline-light w-100" data-view="signin">Sign in to
+                                    join</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="col">
+                        <div class="card h-100 bg-body-tertiary rounded-4">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <h3 class="h5 mb-0">Room 03</h3>
+                                    <span class="text-warning">In game</span>
+                                </div>
+                                <p class="my-3">2/2 seats</p>
+                                <button type="button" class="btn btn-info w-100" disabled>Spectate</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
             </section>
 
             <section id="view-signin" class="view" hidden>
@@ -77,25 +129,37 @@
                 <div class="card bg-body-tertiary rounded-4 shadow-sm mx-auto mt-4 p-4" style="max-width: 26rem">
                     <h2 class="h4 mb-4" tabindex="-1">Create your account</h2>
 
-                    <form id="signup-form" method="post">
-                        <div class="mb-3">
-                            <label for="signup-login" class="form-label">Username</label>
-                            <input id="signup-login" name="login" class="form-control" autocomplete="username"
-                                pattern="[A-Za-z0-9_]{3,20}" title="Use 3–20 letters, digits, or underscores." required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="signup-password" class="form-label">Password</label>
-                            <input id="signup-password" name="password" type="password" class="form-control"
-                                autocomplete="new-password" minlength="8" required>
-                        </div>
-                        <button type="submit" class="btn btn-warning w-100">Create account</button>
-                    </form>
+                    <a href="login.php" class="btn btn-outline-light w-100">Continue with IHU</a>
 
-                    <p class="small mt-3 mb-0">
-                        Already have an account?
-                        <button type="button" class="btn btn-link p-0 align-baseline link-light" data-view="signin">Sign
-                            in</button>
-                    </p>
+                    <div class="d-flex align-items-center gap-3 text-body-secondary small my-3">
+                        <hr class="flex-grow-1">
+                        <span>or use your username</span>
+                        <hr class="flex-grow-1">
+                    </div>
+
+                    <form id="signup-form" method="post">
+
+                        <form id="signup-form" method="post">
+                            <div class="mb-3">
+                                <label for="signup-login" class="form-label">Username</label>
+                                <input id="signup-login" name="login" class="form-control" autocomplete="username"
+                                    pattern="[A-Za-z0-9_]{3,20}" title="Use 3–20 letters, digits, or underscores."
+                                    required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="signup-password" class="form-label">Password</label>
+                                <input id="signup-password" name="password" type="password" class="form-control"
+                                    autocomplete="new-password" minlength="8" required>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100">Create account</button>
+                        </form>
+
+                        <p class="small mt-3 mb-0">
+                            Already have an account?
+                            <button type="button" class="btn btn-link p-0 align-baseline link-light"
+                                data-view="signin">Sign
+                                in</button>
+                        </p>
                 </div>
             </section>
         </main>
