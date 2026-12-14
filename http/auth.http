@@ -46,6 +46,6 @@ GET {{base}}/auth/me
 # @no-redirect
 GET {{base}}/../../login.php
 
-### School login: callback with a wrong state -> 302 index.html?login_error=failed
+### School login: callback with a wrong state -> 302 signin.html?login_error=failed
 # @no-redirect
 GET {{base}}/../../login.php?code=x&state=wrong

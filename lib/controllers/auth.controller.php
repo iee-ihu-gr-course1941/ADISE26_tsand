@@ -57,7 +57,7 @@ function handle_school_login_controller(string $method, array $query): never
     set_auth_cookie_util('', time() - 3600, 'quoridor_oauth_state');
 
     if (isset($query['error'])) {
-        redirect_util('index.html?login_error=' . ($query['error'] === 'access_denied' ? 'denied' : 'failed'));
+        redirect_util('signin.html?login_error=' . ($query['error'] === 'access_denied' ? 'denied' : 'failed'));
     }
 
     $state_token = $query['state'] ?? null;
@@ -68,11 +68,11 @@ function handle_school_login_controller(string $method, array $query): never
         || $expected_state_token === ''
         || !hash_equals($expected_state_token, $state_token)
     ) {
-        redirect_util('index.html?login_error=failed');
+        redirect_util('signin.html?login_error=failed');
     }
 
     $user_id = handle_school_login_service($query['code']);
-    if ($user_id === null) redirect_util('index.html?login_error=failed');
+    if ($user_id === null) redirect_util('signin.html?login_error=failed');
 
     $session = create_auth_session_service($user_id);
     set_auth_cookie_util($session['token'], $session['expires_at']);
