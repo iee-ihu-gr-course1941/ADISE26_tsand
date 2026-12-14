@@ -56,9 +56,10 @@ function handle_reserve_seat_service(int $game_id, int $user_id): array
 
         $pawn_row = $seat === 1 ? 8 : 0;
         $started_at = count($players) === 1 ? gmdate('Y-m-d H:i:s') : null;
+        $expires_at = $started_at ? gmdate('Y-m-d H:i:s', strtotime($started_at . ' UTC +1 hour')) : null;
 
         insert_game_player_model($game_id, $seat, $user_id, $pawn_row, 4, 10);
-        update_game_after_seating_model($game_id, $started_at);
+        update_game_after_seating_model($game_id, $started_at, $expires_at);
 
         $mysqli->commit();
 

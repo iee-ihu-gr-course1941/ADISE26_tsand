@@ -76,14 +76,14 @@ function insert_game_player_model(
     $stmt->close();
 }
 
-function update_game_after_seating_model(int $game_id, ?string $started_at): void
+function update_game_after_seating_model(int $game_id, ?string $started_at, ?string $expires_at): void
 {
     global $mysqli;
 
     $stmt = $mysqli->prepare(
-        'UPDATE games SET started_at = ?, version = version + 1 WHERE id = ?'
+        'UPDATE games SET started_at = ?, expires_at = ?, version = version + 1 WHERE id = ?'
     );
-    $stmt->bind_param('si', $started_at, $game_id);
+    $stmt->bind_param('ssi', $started_at, $expires_at, $game_id);
     $stmt->execute();
     $stmt->close();
 }
@@ -93,14 +93,27 @@ function get_game_info_model(int $game_id): ?array
     global $mysqli;
 
     $stmt = $mysqli->prepare(
-        'SELECT g.id, g.started_at, g.ended_at,g.turn_seat,g.version,g.expires_at
-         FROM games as g
-         WHERE g.id = ?'
+        'SELECT g.id, g.started_at, g.ended_at, g.turn_seat, g.version, g.expires_at,
+                p.seat, p.user_id, u.username
+         FROM games g
+         LEFT JOIN game_players p ON p.game_id = g.id
+         LEFT JOIN users u ON u.id = p.user_id
+         WHERE g.id = ?
+         ORDER BY p.seat'
     );
     $stmt->bind_param('i', $game_id);
     $stmt->execute();
-    $result = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     $stmt->close();
 
-    return $result[0] ?? null;
+    if (!$rows) return null;
+
+    $game = array_diff_key($rows[0], array_flip(['seat', 'user_id', 'username']));
+    $game['players'] = [];
+    foreach ($rows as $row) {
+        if ($row['seat'] === null) continue;
+        $game['players'][] = ['seat' => $row['seat'], 'user_id' => $row['user_id'], 'username' => $row['username']];
+    }
+
+    return $game;
 }
