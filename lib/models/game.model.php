@@ -94,7 +94,7 @@ function get_game_info_model(int $game_id): ?array
 
     $stmt = $mysqli->prepare(
         'SELECT g.id, g.started_at, g.ended_at, g.turn_seat, g.version, g.expires_at,
-                p.seat, p.user_id, u.username
+                p.seat, p.user_id, u.username, p.pawn_row, p.pawn_col, p.walls_left
          FROM games g
          LEFT JOIN game_players p ON p.game_id = g.id
          LEFT JOIN users u ON u.id = p.user_id
@@ -108,12 +108,28 @@ function get_game_info_model(int $game_id): ?array
 
     if (!$rows) return null;
 
-    $game = array_diff_key($rows[0], array_flip(['seat', 'user_id', 'username']));
+    $player_keys = array_flip(['seat', 'user_id', 'username', 'pawn_row', 'pawn_col', 'walls_left']);
+    $game = array_diff_key($rows[0], $player_keys);
     $game['players'] = [];
     foreach ($rows as $row) {
         if ($row['seat'] === null) continue;
-        $game['players'][] = ['seat' => $row['seat'], 'user_id' => $row['user_id'], 'username' => $row['username']];
+        $game['players'][] = array_intersect_key($row, $player_keys);
     }
 
     return $game;
+}
+
+function get_game_walls_model(int $game_id): array
+{
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+        'SELECT `row`, col, orientation, user_id FROM game_walls WHERE game_id = ? ORDER BY `row`, col'
+    );
+    $stmt->bind_param('i', $game_id);
+    $stmt->execute();
+    $walls = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+
+    return $walls;
 }

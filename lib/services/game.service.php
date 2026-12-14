@@ -82,5 +82,7 @@ function handle_get_game_info_service(int $game_id): array
         return ['error' => 'Game not found', 'code' => 404];
     }
 
+    $game['walls'] = get_game_walls_model($game_id);
+
     return $game;
 }
