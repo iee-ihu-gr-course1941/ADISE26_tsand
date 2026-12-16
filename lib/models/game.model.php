@@ -76,14 +76,14 @@ function insert_game_player_model(
     $stmt->close();
 }
 
-function update_game_after_seating_model(int $game_id, ?string $started_at, ?string $expires_at): void
+function update_game_after_seating_model(int $game_id, ?string $started_at, ?string $expires_at, int $turn_seat): void
 {
     global $mysqli;
 
     $stmt = $mysqli->prepare(
-        'UPDATE games SET started_at = ?, expires_at = ?, version = version + 1 WHERE id = ?'
+        'UPDATE games SET started_at = ?, expires_at = ?, turn_seat = ?, version = version + 1 WHERE id = ?'
     );
-    $stmt->bind_param('ssi', $started_at, $expires_at, $game_id);
+    $stmt->bind_param('ssii', $started_at, $expires_at, $turn_seat, $game_id);
     $stmt->execute();
     $stmt->close();
 }
