@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../models/game.model.php';
+require_once __DIR__ . '/rules.service.php';
 
 const MIN_WAITING_GAMES = 4;
 
@@ -24,7 +25,7 @@ function handle_reserve_seat_service(int $game_id, int $user_id): array
     $mysqli->begin_transaction();
 
     try {
-        $game = lock_game_for_seating_model($game_id);
+        $game = lock_game_model($game_id);
 
         if ($game === null) {
             $mysqli->rollback();
@@ -86,4 +87,56 @@ function handle_get_game_info_service(int $game_id): array
     $game['walls'] = get_game_walls_model($game_id);
 
     return $game;
+}
+
+function handle_move_pawn_service(int $game_id, int $user_id, int $row, int $col): array
+{
+    global $mysqli;
+
+    $mysqli->begin_transaction();
+
+    try {
+        $game = lock_game_model($game_id);
+        $me = null;
+        $other = null;
+
+        foreach (get_game_seats_model($game_id) as $player) {
+            if ($player['user_id'] === $user_id) $me = $player;
+            else $other = $player;
+        }
+
+        $error = match (true) {
+            $game === null => ['error' => 'Game not found', 'code' => 404],
+            $me === null => ['error' => 'You are not a player in this game', 'code' => 403],
+            $game['started_at'] === null => ['error' => 'Game has not started', 'code' => 409],
+            $game['ended_at'] !== null => ['error' => 'Game has ended', 'code' => 409],
+            $game['turn_seat'] !== $me['seat'] => ['error' => 'Not your turn', 'code' => 409],
+            default => null,
+        };
+
+        if ($error === null) {
+            $walls = get_game_walls_model($game_id);
+            $moves = get_pawn_moves_service($walls, $me['pawn_row'], $me['pawn_col'], $other['pawn_row'], $other['pawn_col']);
+            if (!in_array([$row, $col], $moves, true)) $error = ['error' => 'Illegal move', 'code' => 400];
+        }
+
+        if ($error !== null) {
+            $mysqli->rollback();
+            return $error;
+        }
+
+        $won = $row === get_goal_row_service($me['seat']);
+        $turn_seat = $won ? $me['seat'] : $other['seat'];
+        $winner = $won ? $user_id : null;
+
+        update_pawn_model($game_id, $me['seat'], $row, $col);
+        update_game_after_move_model($game_id, $turn_seat, $winner, $won ? gmdate('Y-m-d H:i:s') : null);
+
+        $mysqli->commit();
+
+        return ['game_id' => $game_id, 'turn_seat' => $turn_seat, 'winner' => $winner];
+    } catch (Throwable $e) {
+        $mysqli->rollback();
+        throw $e;
+    }
 }

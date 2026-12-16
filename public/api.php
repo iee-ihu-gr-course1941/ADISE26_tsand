@@ -22,6 +22,7 @@ $routes = [
     '/v1/games' => 'handle_get_games_controller',
     '/v1/games/seat' => 'handle_reserve_seat_controller',
     '/v1/games/info' => 'handle_get_game_info_controller',
+    '/v1/games/move' => 'handle_move_pawn_controller',
 ];
 
 

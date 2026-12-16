@@ -51,3 +51,28 @@ function handle_get_game_info_controller(string $method, array $input): never
 
     send_json($result, 200);
 }
+
+function handle_move_pawn_controller(string $method, array $input): never
+{
+    if ($method !== 'POST') send_error('Method not allowed', 405);
+
+    $user = require_login_util();
+
+    $game_id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+    if ($game_id === false || $game_id < 1) send_error('Invalid game ID', 400);
+
+    $row = $input['row'] ?? null;
+    $col = $input['col'] ?? null;
+    if (!is_int($row) || !is_int($col)) send_error('row and col must be integers', 400);
+
+    try {
+        $result = handle_move_pawn_service($game_id, $user, $row, $col);
+    } catch (mysqli_sql_exception $e) {
+        error_log('Pawn move failed: ' . $e->getMessage());
+        send_error('Could not move pawn', 500);
+    }
+
+    if (isset($result['error'])) send_error($result['error'], $result['code']);
+
+    send_json($result, 200);
+}

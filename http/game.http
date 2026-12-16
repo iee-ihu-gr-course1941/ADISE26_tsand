@@ -11,3 +11,9 @@ GET {{base}}/games/info?id={{gameId}}
 
 ### Reserve a seat
 POST {{base}}/games/seat?id={{gameId}}
+
+### Move your pawn
+POST {{base}}/games/move?id={{gameId}}
+Content-Type: application/json
+
+{"row": 7, "col": 4}

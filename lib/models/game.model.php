@@ -27,12 +27,12 @@ function handle_create_game_model(): void
 }
 
 
-function lock_game_for_seating_model(int $game_id): ?array
+function lock_game_model(int $game_id): ?array
 {
     global $mysqli;
 
     $stmt = $mysqli->prepare(
-        'SELECT started_at, ended_at FROM games WHERE id = ? FOR UPDATE'
+        'SELECT started_at, ended_at, turn_seat FROM games WHERE id = ? FOR UPDATE'
     );
     $stmt->bind_param('i', $game_id);
     $stmt->execute();
@@ -47,7 +47,7 @@ function get_game_seats_model(int $game_id): array
     global $mysqli;
 
     $stmt = $mysqli->prepare(
-        'SELECT seat, user_id FROM game_players WHERE game_id = ?'
+        'SELECT seat, user_id, pawn_row, pawn_col FROM game_players WHERE game_id = ?'
     );
     $stmt->bind_param('i', $game_id);
     $stmt->execute();
@@ -93,7 +93,7 @@ function get_game_info_model(int $game_id): ?array
     global $mysqli;
 
     $stmt = $mysqli->prepare(
-        'SELECT g.id, g.started_at, g.ended_at, g.turn_seat, g.version, g.expires_at,
+        'SELECT g.id, g.started_at, g.ended_at, g.winner, g.turn_seat, g.version, g.expires_at,
                 p.seat, p.user_id, u.username, p.pawn_row, p.pawn_col, p.walls_left
          FROM games g
          LEFT JOIN game_players p ON p.game_id = g.id
@@ -132,4 +132,28 @@ function get_game_walls_model(int $game_id): array
     $stmt->close();
 
     return $walls;
+}
+
+function update_pawn_model(int $game_id, int $seat, int $row, int $col): void
+{
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+        'UPDATE game_players SET pawn_row = ?, pawn_col = ? WHERE game_id = ? AND seat = ?'
+    );
+    $stmt->bind_param('iiii', $row, $col, $game_id, $seat);
+    $stmt->execute();
+    $stmt->close();
+}
+
+function update_game_after_move_model(int $game_id, int $turn_seat, ?int $winner, ?string $ended_at): void
+{
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+        'UPDATE games SET turn_seat = ?, winner = ?, ended_at = ?, version = version + 1 WHERE id = ?'
+    );
+    $stmt->bind_param('iisi', $turn_seat, $winner, $ended_at, $game_id);
+    $stmt->execute();
+    $stmt->close();
 }
