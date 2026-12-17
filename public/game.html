@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quoridor</title>
+  <link href="vendor/bootstrap-5.3.9.min.css" rel="stylesheet">
+
+  <link href="css/quoridor.css" rel="stylesheet">
+
+  <script src="vendor/jquery-4.1.0.min.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/user.js" defer></script>
+  <script src="js/game.js" defer></script>
+</head>
+
+<body data-bs-theme="dark" class="bg-body text-body">
+  <div class="container py-4">
+
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3
+               border rounded-4 bg-body-tertiary p-3 mb-4">
+      <a href="index.html" class="fs-4 fw-bold text-body text-decoration-none">Quoridor</a>
+
+      <nav class="d-flex align-items-center gap-3" aria-label="Main navigation">
+        <a href="index.html" class="text-info text-decoration-none">Lobby</a>
+        <span class="text-body-secondary">Match History</span>
+      </nav>
+
+      <div id="guest" hidden>
+        <a href="signin.html" class="btn btn-outline-light">Sign in</a>
+        <a href="signup.html" class="btn btn-info ms-2">Sign up</a>
+      </div>
+
+      <div id="user" hidden>
+        <strong id="username"></strong>
+        <button type="button" id="logout" class="btn btn-outline-light ms-2">Sign out</button>
+      </div>
+    </header>
+
+    <p id="message" class="text-danger" role="alert"></p>
+
+    <main class="row g-4 align-items-start">
+      <div class="col-lg-7">
+        <div id="game-board" class="border rounded-3 overflow-hidden" role="group" aria-label="Game board">
+          <button type="button" class="board-square" data-row="0" data-col="0" aria-label="Row 0, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="1" aria-label="Row 0, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="2" aria-label="Row 0, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="3" aria-label="Row 0, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="4" aria-label="Row 0, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="5" aria-label="Row 0, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="6" aria-label="Row 0, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="7" aria-label="Row 0, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="0" data-col="8" aria-label="Row 0, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="1" data-col="0" aria-label="Row 1, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="1" aria-label="Row 1, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="2" aria-label="Row 1, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="3" aria-label="Row 1, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="4" aria-label="Row 1, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="5" aria-label="Row 1, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="6" aria-label="Row 1, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="7" aria-label="Row 1, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="1" data-col="8" aria-label="Row 1, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="2" data-col="0" aria-label="Row 2, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="1" aria-label="Row 2, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="2" aria-label="Row 2, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="3" aria-label="Row 2, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="4" aria-label="Row 2, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="5" aria-label="Row 2, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="6" aria-label="Row 2, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="7" aria-label="Row 2, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="2" data-col="8" aria-label="Row 2, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="3" data-col="0" aria-label="Row 3, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="1" aria-label="Row 3, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="2" aria-label="Row 3, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="3" aria-label="Row 3, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="4" aria-label="Row 3, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="5" aria-label="Row 3, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="6" aria-label="Row 3, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="7" aria-label="Row 3, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="3" data-col="8" aria-label="Row 3, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="4" data-col="0" aria-label="Row 4, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="1" aria-label="Row 4, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="2" aria-label="Row 4, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="3" aria-label="Row 4, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="4" aria-label="Row 4, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="5" aria-label="Row 4, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="6" aria-label="Row 4, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="7" aria-label="Row 4, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="4" data-col="8" aria-label="Row 4, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="5" data-col="0" aria-label="Row 5, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="1" aria-label="Row 5, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="2" aria-label="Row 5, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="3" aria-label="Row 5, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="4" aria-label="Row 5, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="5" aria-label="Row 5, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="6" aria-label="Row 5, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="7" aria-label="Row 5, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="5" data-col="8" aria-label="Row 5, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="6" data-col="0" aria-label="Row 6, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="1" aria-label="Row 6, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="2" aria-label="Row 6, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="3" aria-label="Row 6, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="4" aria-label="Row 6, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="5" aria-label="Row 6, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="6" aria-label="Row 6, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="7" aria-label="Row 6, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="6" data-col="8" aria-label="Row 6, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="7" data-col="0" aria-label="Row 7, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="1" aria-label="Row 7, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="2" aria-label="Row 7, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="3" aria-label="Row 7, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="4" aria-label="Row 7, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="5" aria-label="Row 7, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="6" aria-label="Row 7, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="7" aria-label="Row 7, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="7" data-col="8" aria-label="Row 7, column 8"
+            disabled></button>
+
+          <button type="button" class="board-square" data-row="8" data-col="0" aria-label="Row 8, column 0"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="1" aria-label="Row 8, column 1"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="2" aria-label="Row 8, column 2"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="3" aria-label="Row 8, column 3"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="4" aria-label="Row 8, column 4"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="5" aria-label="Row 8, column 5"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="6" aria-label="Row 8, column 6"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="7" aria-label="Row 8, column 7"
+            disabled></button>
+          <button type="button" class="board-square" data-row="8" data-col="8" aria-label="Row 8, column 8"
+            disabled></button>
+        </div>
+      </div>
+
+      <section class="col-lg-5" aria-labelledby="game-title">
+        <h1 id="game-title" class="h2">Game room</h1>
+        <p id="game-seats" class="text-body-secondary"></p>
+
+        <div id="game-top-seat" class="border rounded-3 p-3"></div>
+
+        <p id="game-status" class="my-3 fw-semibold" role="status">Loading room…</p>
+        <p id="game-load-error" class="text-danger" role="alert" hidden></p>
+
+        <div id="game-bottom-seat" class="border rounded-3 p-3"></div>
+        <p id="game-move-error" class="text-danger mt-2 mb-0" role="alert"></p>
+
+        <button type="button" id="join-game" class="btn btn-info mt-3" hidden disabled>
+          Join game
+        </button>
+      </section>
+    </main>
+  </div>
+</body>
+
+</html>

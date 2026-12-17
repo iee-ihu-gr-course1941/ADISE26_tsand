@@ -76,7 +76,7 @@ function handle_reserve_seat_service(int $game_id, int $user_id): array
     }
 }
 
-function handle_get_game_info_service(int $game_id): array
+function handle_get_game_info_service(int $game_id, ?int $viewer_id = null): array
 {
     $game = get_game_info_model($game_id);
 
@@ -85,6 +85,40 @@ function handle_get_game_info_service(int $game_id): array
     }
 
     $game['walls'] = get_game_walls_model($game_id);
+
+    $me = null;
+    $other = null;
+
+    foreach ($game['players'] as $player) {
+        if ((int) $player['user_id'] === $viewer_id) $me = $player;
+        else $other = $player;
+    }
+
+    $game['viewer_seat'] = $me === null ? null : (int) $me['seat'];
+
+    $game['can_join'] = $viewer_id !== null
+        && $me === null
+        && $game['started_at'] === null
+        && $game['ended_at'] === null
+        && count($game['players']) < 2;
+
+    $game['can_move'] = $me !== null
+        && $other !== null
+        && $game['started_at'] !== null
+        && $game['ended_at'] === null
+        && (int) $game['turn_seat'] === $game['viewer_seat'];
+
+    $game['legal_moves'] = [];
+
+    if ($game['can_move']) {
+        $game['legal_moves'] = get_pawn_moves_service(
+            $game['walls'],
+            (int) $me['pawn_row'],
+            (int) $me['pawn_col'],
+            (int) $other['pawn_row'],
+            (int) $other['pawn_col']
+        );
+    }
 
     return $game;
 }

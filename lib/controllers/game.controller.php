@@ -40,8 +40,11 @@ function handle_get_game_info_controller(string $method, array $input): never
     $game_id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
     if ($game_id === false || $game_id < 1) send_error('Invalid game ID', 400);
 
+    header('Cache-Control: private, no-store');
+
     try {
-        $result = handle_get_game_info_service($game_id);
+        $viewer_id = get_session_user_util();
+        $result = handle_get_game_info_service($game_id, $viewer_id);
     } catch (mysqli_sql_exception $e) {
         error_log('Get game info failed: ' . $e->getMessage());
         send_error('Could not retrieve game info', 500);

@@ -1,0 +1,102 @@
+#game-board {
+    --board-gap: 6px;
+    --board-blue: #35cde9;
+    display: grid;
+    grid-template: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr));
+    gap: var(--board-gap);
+    aspect-ratio: 1;
+}
+
+#game-board.board-flipped {
+    transform: rotate(180deg);
+}
+
+.board-square {
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 0.35rem;
+    background: var(--bs-tertiary-bg);
+    box-shadow: inset 0 0 0 1px var(--bs-border-color);
+}
+
+.board-square:enabled {
+    cursor: pointer;
+}
+
+.board-square:focus-visible {
+    outline: 2px solid var(--board-blue);
+    outline-offset: -3px;
+}
+
+.board-blue {
+    --piece-color: var(--board-blue);
+    --piece-light: #b7f5ff;
+    --piece-shadow: #11768e;
+}
+
+.board-orange {
+    --piece-color: #ffab57;
+    --piece-light: #ffe2b7;
+    --piece-shadow: #aa591f;
+}
+
+.board-pawn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 62%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 34% 30%,
+        var(--piece-light),
+        var(--piece-color) 45%,
+        var(--piece-shadow)
+    );
+    box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+    pointer-events: none;
+}
+
+.board-flipped .board-pawn {
+    transform: translate(-50%, -50%) rotate(180deg);
+}
+
+.board-legal-move {
+    background: rgb(53 205 233 / 16%);
+    box-shadow: inset 0 0 0 2px var(--board-blue);
+}
+
+.board-legal-move::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--board-blue);
+    pointer-events: none;
+}
+
+.board-wall {
+    position: absolute;
+    background: var(--piece-color, var(--bs-secondary));
+    pointer-events: none;
+}
+
+.board-wall-h {
+    top: 100%;
+    left: 0;
+    width: calc(200% + var(--board-gap));
+    height: var(--board-gap);
+}
+
+.board-wall-v {
+    top: 0;
+    left: 100%;
+    width: var(--board-gap);
+    height: calc(200% + var(--board-gap));
+}

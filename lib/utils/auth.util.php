@@ -56,3 +56,11 @@ function clear_auth_cookie_util(): void
 {
     set_auth_cookie_util('', time() - 3600);
 }
+
+function get_session_user_util(): ?int
+{
+    $token = get_auth_token_util();
+    if ($token === null) return null;
+
+    return check_session_service($token);
+}
