@@ -268,3 +268,26 @@ function handle_place_wall_service(int $game_id, int $user_id, int $row, int $co
         throw $e;
     }
 }
+
+function handle_get_match_history_service(int $user_id): array
+{
+    $matches = [];
+
+    foreach (get_match_history_model($user_id) as $player) {
+        $game_id = (int) $player['game_id'];
+        $player_id = (int) $player['user_id'];
+        $winner_id = (int) $player['winner_id'];
+
+        $matches[$game_id]['result'] = $winner_id === $user_id ? 'win' : 'loss';
+
+        if ($player_id !== $user_id) {
+            $matches[$game_id]['opponent_username'] = $player['username'];
+        }
+
+        if ($player_id === $winner_id) {
+            $matches[$game_id]['winner_username'] = $player['username'];
+        }
+    }
+
+    return array_values($matches);
+}

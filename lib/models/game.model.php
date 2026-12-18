@@ -188,3 +188,26 @@ function decrement_player_walls_model(int $game_id, int $seat): bool
     return $decremented;
 }
 
+function get_match_history_model(int $user_id): array
+{
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+    'SELECT g.id AS game_id, g.winner AS winner_id, p.user_id, u.username
+     FROM games g
+     JOIN game_players p ON p.game_id = g.id
+     JOIN users u ON u.id = p.user_id
+     WHERE g.id IN (
+         SELECT game_id FROM game_players WHERE user_id = ?
+     )
+     AND g.ended_at IS NOT NULL
+     AND g.winner IS NOT NULL
+     ORDER BY g.ended_at DESC, g.id DESC'
+);
+    $stmt->bind_param('i', $user_id);
+    $stmt->execute();
+    $matches = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+
+    return $matches;
+}

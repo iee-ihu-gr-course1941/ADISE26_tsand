@@ -107,3 +107,20 @@ function handle_place_wall_controller(string $method, array $input): never
 
     send_json($result, 200);
 }
+
+function handle_get_match_history_controller(string $method, array $input): never
+{
+    if ($method !== 'GET') send_error('Method not allowed', 405);
+
+    header('Cache-Control: private, no-store');
+    $user_id = require_login_util();
+
+    try {
+        $matches = handle_get_match_history_service($user_id);
+    } catch (mysqli_sql_exception $e) {
+        error_log('Match history read failed: ' . $e->getMessage());
+        send_error('Could not load match history', 500);
+    }
+
+    send_json($matches, 200);
+}

@@ -24,6 +24,7 @@ $routes = [
     '/v1/games/info' => 'handle_get_game_info_controller',
     '/v1/games/move' => 'handle_move_pawn_controller',
     '/v1/games/wall' => 'handle_place_wall_controller',
+    '/v1/games/history' => 'handle_get_match_history_controller',
 ];
 
 
