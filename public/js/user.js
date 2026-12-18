@@ -15,6 +15,7 @@ async function logout() {
     $('#message').text('');
     try {
         await api('POST', '/auth/logout');
+        $(document).trigger('auth:logout');
     } catch (request) {
         $('#message').text(apiError(request));
     }
