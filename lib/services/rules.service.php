@@ -70,3 +70,69 @@ function get_pawn_moves_service(array $walls, int $row, int $col, int $other_row
 
     return $moves;
 }
+
+function has_path_to_goal_service(array $walls, int $start_row, int $start_col, int $seat): bool
+{
+    $goal_row = get_goal_row_service($seat);
+
+    $squares_to_check = [[$start_row, $start_col]];
+    $visited = [];
+    $visited[$start_row][$start_col] = true;
+
+    while ($squares_to_check !== []) {
+        [$row, $col] = array_shift($squares_to_check);
+
+        if ($row === $goal_row) return true;
+
+        foreach ([[-1, 0], [1, 0], [0, -1], [0, 1]] as [$d_row, $d_col]) {
+            if (!can_step_service($walls, $row, $col, $d_row, $d_col)) continue;
+
+            $to_row = $row + $d_row;
+            $to_col = $col + $d_col;
+
+            if (isset($visited[$to_row][$to_col])) continue;
+
+            $visited[$to_row][$to_col] = true;
+            $squares_to_check[] = [$to_row, $to_col];
+        }
+    }
+
+    return false;
+}
+
+function wall_fits_service(array $walls, int $row, int $col, string $orientation): bool
+{
+    $last_anchor = BOARD_SIZE - 2;
+
+    if (min($row, $col) < 0 || max($row, $col) > $last_anchor) return false;
+    if ($orientation !== 'h' && $orientation !== 'v') return false;
+
+    foreach ($walls as $wall) {
+        $wall_row = (int) $wall['row'];
+        $wall_col = (int) $wall['col'];
+
+        if ($row === $wall_row && $col === $wall_col) return false;
+
+        if ($orientation !== $wall['orientation']) continue;
+
+        if (
+            $orientation === 'h'
+            && $row === $wall_row
+            && abs($col - $wall_col) === 1
+        ) {
+            return false;
+        }
+
+        if (
+            $orientation === 'v'
+            && $col === $wall_col
+            && abs($row - $wall_row) === 1
+        ) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+

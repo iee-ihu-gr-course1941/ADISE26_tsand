@@ -59,7 +59,7 @@ function handle_reserve_seat_service(int $game_id, int $user_id): array
         $started_at = count($players) === 1 ? gmdate('Y-m-d H:i:s') : null;
         $expires_at = $started_at ? gmdate('Y-m-d H:i:s', strtotime($started_at . ' UTC +1 hour')) : null;
         $turn_seat = $started_at ? random_int(1, 2) : 1;
-        
+
         insert_game_player_model($game_id, $seat, $user_id, $pawn_row, 4, 10);
         update_game_after_seating_model($game_id, $started_at, $expires_at, $turn_seat);
 
@@ -78,13 +78,27 @@ function handle_reserve_seat_service(int $game_id, int $user_id): array
 
 function handle_get_game_info_service(int $game_id, ?int $viewer_id = null): array
 {
-    $game = get_game_info_model($game_id);
+    global $mysqli;
+
+    $mysqli->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+    $mysqli->begin_transaction();
+
+    try {
+        $game = get_game_info_model($game_id);
+
+        if ($game !== null) {
+            $game['walls'] = get_game_walls_model($game_id);
+        }
+
+        $mysqli->commit();
+    } catch (Throwable $e) {
+        $mysqli->rollback();
+        throw $e;
+    }
 
     if ($game === null) {
         return ['error' => 'Game not found', 'code' => 404];
     }
-
-    $game['walls'] = get_game_walls_model($game_id);
 
     $me = null;
     $other = null;
@@ -169,6 +183,86 @@ function handle_move_pawn_service(int $game_id, int $user_id, int $row, int $col
         $mysqli->commit();
 
         return ['game_id' => $game_id, 'turn_seat' => $turn_seat, 'winner' => $winner];
+    } catch (Throwable $e) {
+        $mysqli->rollback();
+        throw $e;
+    }
+}
+
+function handle_place_wall_service(int $game_id, int $user_id, int $row, int $col, string $orientation): array
+{
+    global $mysqli;
+
+    $mysqli->begin_transaction();
+
+    try {
+        $game = lock_game_model($game_id);
+        $players = get_game_seats_model($game_id);
+        $me = null;
+        $other = null;
+
+        foreach ($players as $player) {
+            if ((int) $player['user_id'] === $user_id) $me = $player;
+            else $other = $player;
+        }
+
+        $error = match (true) {
+            $game === null => ['error' => 'Game not found', 'code' => 404],
+            $me === null => ['error' => 'You are not a player in this game', 'code' => 403],
+            $game['started_at'] === null => ['error' => 'Game has not started', 'code' => 409],
+            $game['ended_at'] !== null => ['error' => 'Game has ended', 'code' => 409],
+            $other === null => ['error' => 'Game needs two players', 'code' => 409],
+            (int) $game['turn_seat'] !== (int) $me['seat'] => ['error' => 'Not your turn', 'code' => 409],
+            (int) $me['walls_left'] === 0 => ['error' => 'You have no walls left', 'code' => 409],
+            default => null,
+        };
+
+        if ($error !== null) {
+            $mysqli->rollback();
+            return $error;
+        }
+
+        $walls = get_game_walls_model($game_id);
+
+        if (!wall_fits_service($walls, $row, $col, $orientation)) {
+            $mysqli->rollback();
+            return ['error' => 'The wall does not fit there', 'code' => 400];
+        }
+
+        $walls_after_placement = $walls;
+        $walls_after_placement[] = [
+            'row' => $row,
+            'col' => $col,
+            'orientation' => $orientation,
+        ];
+
+        foreach ($players as $player) {
+            $has_path = has_path_to_goal_service(
+                $walls_after_placement,
+                (int) $player['pawn_row'],
+                (int) $player['pawn_col'],
+                (int) $player['seat']
+            );
+
+            if (!$has_path) {
+                $mysqli->rollback();
+                return ['error' => 'Both players must still have a path to their goal', 'code' => 400];
+            }
+        }
+
+        insert_game_wall_model($game_id, $row, $col, $orientation, $user_id);
+
+        if (!decrement_player_walls_model($game_id, (int) $me['seat'])) {
+            $mysqli->rollback();
+            return ['error' => 'Could not spend a wall', 'code' => 409];
+        }
+
+        $turn_seat = (int) $other['seat'];
+        update_game_after_move_model($game_id, $turn_seat, null, null);
+
+        $mysqli->commit();
+
+        return ['game_id' => $game_id, 'turn_seat' => $turn_seat];
     } catch (Throwable $e) {
         $mysqli->rollback();
         throw $e;

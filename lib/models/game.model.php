@@ -47,7 +47,7 @@ function get_game_seats_model(int $game_id): array
     global $mysqli;
 
     $stmt = $mysqli->prepare(
-        'SELECT seat, user_id, pawn_row, pawn_col FROM game_players WHERE game_id = ?'
+        'SELECT seat, user_id, pawn_row, pawn_col, walls_left FROM game_players WHERE game_id = ?'
     );
     $stmt->bind_param('i', $game_id);
     $stmt->execute();
@@ -157,3 +157,34 @@ function update_game_after_move_model(int $game_id, int $turn_seat, ?int $winner
     $stmt->execute();
     $stmt->close();
 }
+
+function insert_game_wall_model(int $game_id, int $row, int $col, string $orientation, int $user_id): void
+{
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+        'INSERT INTO game_walls (game_id, `row`, col, orientation, user_id)
+         VALUES (?, ?, ?, ?, ?)'
+    );
+    $stmt->bind_param('iiisi', $game_id, $row, $col, $orientation, $user_id);
+    $stmt->execute();
+    $stmt->close();
+}
+
+function decrement_player_walls_model(int $game_id, int $seat): bool
+{
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+        'UPDATE game_players
+         SET walls_left = walls_left - 1
+         WHERE game_id = ? AND seat = ? AND walls_left > 0'
+    );
+    $stmt->bind_param('ii', $game_id, $seat);
+    $stmt->execute();
+    $decremented = $stmt->affected_rows === 1;
+    $stmt->close();
+
+    return $decremented;
+}
+

@@ -23,6 +23,7 @@ $routes = [
     '/v1/games/seat' => 'handle_reserve_seat_controller',
     '/v1/games/info' => 'handle_get_game_info_controller',
     '/v1/games/move' => 'handle_move_pawn_controller',
+    '/v1/games/wall' => 'handle_place_wall_controller',
 ];
 
 
@@ -32,4 +33,4 @@ $handler = $routes[$path] ?? null;
 if ($handler === null) {
     send_error('Not found', 404);
 }
-    $handler($method, $input);
+$handler($method, $input);
