@@ -7,6 +7,10 @@ let gameRead = null;
 let shownGame = null;
 let gameActionPending = false;
 let gameControlsPaused = false;
+let heldWallOrientation = null;
+const wallPreview = $('<span></span>')
+    .addClass('board-wall-preview')
+    .attr('aria-hidden', 'true');
 
 async function loadGame() {
     if (!gameId) {
@@ -131,16 +135,85 @@ function showBoard(game, bottomSeat) {
     }
 }
 
+function setHeldWall(orientation) {
+    heldWallOrientation = orientation;
+    wallPreview.detach();
+    $('#wall-controls button').removeClass('active').attr('aria-pressed', 'false');
+
+    if (orientation !== null) {
+        $('#wall-controls [data-orientation="' + orientation + '"]')
+            .addClass('active')
+            .attr('aria-pressed', 'true');
+    }
+}
+
+function pickUpWall(event) {
+    if (gameControlsPaused || event.currentTarget.disabled) return;
+
+    const orientation = $(event.currentTarget).attr('data-orientation');
+    setHeldWall(heldWallOrientation === orientation ? null : orientation);
+}
+
+function getClosestWallAnchor(clientX, clientY) {
+    const first = getBoardSquare(0, 0)[0].getBoundingClientRect();
+    const last = getBoardSquare(8, 8)[0].getBoundingClientRect();
+
+    const firstX = (first.left + first.right) / 2;
+    const firstY = (first.top + first.bottom) / 2;
+    const columnStep = ((last.left + last.right) / 2 - firstX) / 8;
+    const rowStep = ((last.top + last.bottom) / 2 - firstY) / 8;
+
+    const pointerCol = (clientX - firstX) / columnStep;
+    const pointerRow = (clientY - firstY) / rowStep;
+
+    const col = Math.round(pointerCol - 0.5);
+    const row = Math.round(pointerRow - 0.5);
+
+    if (row < 0 || row > 7 || col < 0 || col > 7) return null;
+
+    const distance = Math.hypot(pointerCol - (col + 0.5), pointerRow - (row + 0.5));
+    if (distance > 0.5) return null;
+
+    return { row: row, col: col };
+}
+
+function showWallPreview(event) {
+    if (heldWallOrientation === null || gameControlsPaused) return;
+
+    const anchor = getClosestWallAnchor(event.clientX, event.clientY);
+
+    if (anchor === null) {
+        wallPreview.detach();
+        return;
+    }
+
+    const square = getBoardSquare(anchor.row, anchor.col);
+    if (wallPreview.parent()[0] === square[0]) return;
+
+    wallPreview.removeClass('board-wall-h board-wall-v')
+        .addClass('board-wall-' + heldWallOrientation);
+
+    square.append(wallPreview);
+}
+
 function showGameControls(game) {
     $('#game-board .board-square').prop('disabled', !game.can_move);
     $('#join-game').prop('disabled', !game.can_join).prop('hidden', !game.can_join);
+
+    const player = game.players.find((player) => Number(player.seat) === game.viewer_seat);
+    const canPickWall = game.can_move && Number(player?.walls_left) > 0;
+
+    $('#wall-controls').prop('hidden', !canPickWall);
+    $('#wall-controls button').prop('disabled', !canPickWall);
+
+    if (!canPickWall) setHeldWall(null);
 }
 
 function pauseGameControls() {
     gameActionPending = true;
     gameControlsPaused = true;
     clearTimeout(gameTimer);
-    $('#game-board .board-square, #join-game').prop('disabled', true);
+    $('#game-board .board-square, #join-game, #wall-controls button').prop('disabled', true);
 }
 
 async function refreshAfterGameAction() {
@@ -169,8 +242,7 @@ async function joinGame() {
 }
 
 async function movePawn(event) {
-    if (gameControlsPaused || !shownGame?.can_move) return;
-
+    if (heldWallOrientation !== null || gameControlsPaused || !shownGame?.can_move) return;
     const square = $(event.currentTarget);
     const row = Number(square.attr('data-row'));
     const col = Number(square.attr('data-col'));
@@ -192,6 +264,36 @@ async function movePawn(event) {
     await refreshAfterGameAction();
 }
 
+async function dropWall(event) {
+    if (heldWallOrientation === null || gameControlsPaused || !shownGame?.can_move) return;
+
+    const anchor = getClosestWallAnchor(event.clientX, event.clientY);
+    if (anchor === null) return;
+
+    $('#game-move-error').text('');
+    pauseGameControls();
+
+    try {
+        await api('POST', '/games/wall' + gameQuery, {
+            row: anchor.row,
+            col: anchor.col,
+            orientation: heldWallOrientation,
+        });
+
+        setHeldWall(null);
+    } catch (request) {
+        $('#game-move-error').text(apiError(request));
+    }
+
+    await refreshAfterGameAction();
+}
+
 $('#join-game').on('click', joinGame);
 $('#game-board .board-square').on('click', movePawn);
+$('#wall-controls button').on('click', pickUpWall);
+$('#game-board').on('mousemove', showWallPreview);
+$('#game-board').on('mouseleave', function () {
+    wallPreview.detach();
+});
+$('#game-board').on('click', dropWall);
 loadGame();

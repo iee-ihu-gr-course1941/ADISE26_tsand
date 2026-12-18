@@ -49,12 +49,10 @@
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: radial-gradient(
-        circle at 34% 30%,
-        var(--piece-light),
-        var(--piece-color) 45%,
-        var(--piece-shadow)
-    );
+    background: radial-gradient(circle at 34% 30%,
+            var(--piece-light),
+            var(--piece-color) 45%,
+            var(--piece-shadow));
     box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
     pointer-events: none;
 }
@@ -99,4 +97,13 @@
     left: 100%;
     width: var(--board-gap);
     height: calc(200% + var(--board-gap));
+}
+
+.board-wall-preview {
+    position: absolute;
+    z-index: 1;
+    border: 1px dashed var(--board-blue);
+    border-radius: 0.2rem;
+    background: rgb(53 205 233 / 30%);
+    pointer-events: none;
 }
