@@ -124,3 +124,17 @@ function handle_get_match_history_controller(string $method, array $input): neve
 
     send_json($matches, 200);
 }
+
+function handle_get_scoreboard_controller(string $method, array $input): never
+{
+    if ($method !== 'GET') send_error('Method not allowed', 405);
+
+    try {
+        $players = handle_get_scoreboard_service();
+    } catch (mysqli_sql_exception $e) {
+        error_log('Scoreboard read failed: ' . $e->getMessage());
+        send_error('Could not load scoreboard', 500);
+    }
+
+    send_json($players, 200);
+}

@@ -291,3 +291,8 @@ function handle_get_match_history_service(int $user_id): array
 
     return array_values($matches);
 }
+
+function handle_get_scoreboard_service(): array
+{
+    return handle_get_scoreboard_model();
+}

@@ -42,4 +42,29 @@ function showGames(games) {
     }
 }
 
+async function loadScoreboard() {
+    try {
+        showScoreboard(await api('GET', '/scoreboard'));
+    } catch (request) {
+        $('#message').text(apiError(request));
+    }
+}
+
+function showScoreboard(players) {
+    const list = $('#scoreboard-list').empty();
+
+    players.forEach((player, index) => {
+        const row = $($('#score-row-template').html().trim());
+
+        row.find('.score-rank').text(index + 1);
+        row.find('.score-player').text(player.username);
+        row.find('.score-wins').text(player.wins);
+        row.find('.score-losses').text(player.losses);
+        list.append(row);
+    });
+
+    $('#scoreboard').prop('hidden', players.length === 0);
+}
+
+loadScoreboard();
 pollLobby();

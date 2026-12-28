@@ -211,3 +211,26 @@ function get_match_history_model(int $user_id): array
 
     return $matches;
 }
+
+function handle_get_scoreboard_model(): array
+{
+    global $mysqli;
+
+    $stmt = $mysqli->prepare(
+        'SELECT u.username,
+                COUNT(CASE WHEN g.winner = u.id THEN 1 END) AS wins,
+                COUNT(CASE WHEN g.winner <> u.id THEN 1 END) AS losses
+         FROM games g
+         JOIN game_players p ON p.game_id = g.id
+         JOIN users u ON u.id = p.user_id
+         WHERE g.winner IS NOT NULL
+         GROUP BY u.id, u.username
+         ORDER BY wins DESC, losses, u.id
+         LIMIT 10'
+    );
+    $stmt->execute();
+    $players = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+
+    return $players;
+}

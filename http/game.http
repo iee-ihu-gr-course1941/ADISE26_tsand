@@ -17,3 +17,6 @@ POST {{base}}/games/move?id={{gameId}}
 Content-Type: application/json
 
 {"row": 7, "col": 4}
+
+### Scoreboard: top 10 by wins (guests too)
+GET {{base}}/scoreboard
